@@ -7,6 +7,7 @@ import { useAuth } from "../providers/auth-provider";
 import { useCountdown } from "@/lib/event-date";
 import { MyWishlistEditor } from "./my-wishlist-editor";
 import { PotluckSection } from "./potluck-section";
+import { SecretSantaCard } from "./secret-santa-card";
 
 export function ProfilePage() {
   const router = useRouter();
@@ -57,14 +58,7 @@ export function ProfilePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-border">
-              <div className="bg-muted/30 rounded-xl p-4">
-                <h3 className="text-sm font-semibold text-muted-foreground mb-1">
-                  Te toca dar el regalo a...
-                </h3>
-                <p className="text-xl sm:text-2xl font-semibold text-foreground">
-                  Próximamente
-                </p>
-              </div>
+              <SecretSantaCard />
               <div className="bg-muted/30 rounded-xl p-4">
                 <h3 className="text-sm font-semibold text-muted-foreground mb-1">
                   Días hasta el intercambio

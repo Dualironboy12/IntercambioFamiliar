@@ -139,6 +139,7 @@ Applied in order:
 1. `20260531031958_remote_schema.sql` — initial schema (tables, RLS, triggers)
 2. `20260601120000_delete_own_account.sql` — `delete_own_account()` RPC
 3. `20260601130000_security_audit_fixes.sql` — `perfiles` SELECT-all policy + revoke `handle_new_user` grants
+4. `20261210180000_secret_santa_draw.sql` — Secret Santa tables/RPCs (incl. forbidden-pair table) + `delete_own_account()` redefinition that anonymizes past assignments
 
 Apply via:
 ```bash
@@ -292,7 +293,7 @@ Use absolute path aliases: `@/lib/...`, `@/app/...`. Do not use relative paths l
 | Account deletion | Profile button + `delete_own_account` RPC |
 | Profile countdown widget | Live countdown via `useCountdown()` |
 | Middleware / server-side route protection | **None** (client-side guards only) |
-| Secret Santa assignment | **Placeholder** on profile page ("Proximamente") |
+| Secret Santa assignment | Implemented: first click on `/profile` freezes the roster and draws all pairings (RPCs `descubrir_amigo_secreto` / `consultar_mi_asignacion_amigo_secreto`; tables `intercambios_amigo_secreto`, `asignaciones_amigo_secreto`, `restricciones_amigo_secreto`). One forbidden pair (both directions) is configured in `restricciones_amigo_secreto`; the draw refuses to run while that table is empty. See README. |
 | Tests / CI | **None yet** |
 
 ## Deployment Notes
@@ -307,6 +308,5 @@ Use absolute path aliases: `@/lib/...`, `@/app/...`. Do not use relative paths l
 ## Out of Scope / Future Work
 
 - **`@supabase/ssr` + `middleware.ts`** — Option B for server-side session protection. Not needed for v1.
-- **Secret Santa** — Post-launch feature: `asignaciones` table + admin RPC for randomized pairings + profile UI.
 - **Inline edit for `regalo` rows** — RLS allows owner UPDATE; UI for it is optional.
 - **CI/CD** — GitHub Actions with Vitest + Playwright planned but not yet implemented.

@@ -127,3 +127,27 @@
     line-height: 1.5;
   }
 }
+
+@keyframes secret-santa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.secret-santa-wheel {
+  display: inline-grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  border: 1px dashed currentColor;
+  border-radius: 9999px;
+  animation: secret-santa-spin 0.65s linear infinite;
+  font-size: 0.65rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-santa-wheel {
+    animation: none;
+  }
+}

@@ -11,6 +11,7 @@ Aplicación web para coordinar un intercambio familiar de regalos y cena de Navi
 - **Menú de la cena** — todos colaboran apuntando el platillo que traerán
 - **Cuenta regresiva** al día del intercambio
 - **Eliminar cuenta** — cada usuario puede borrar su cuenta y todos sus datos
+- **Amigo secreto** — sorteo privado uno-a-uno al revelar la asignación desde el perfil
 
 ## Cómo ejecutarlo localmente
 
@@ -84,6 +85,46 @@ Aplica las migraciones a tu proyecto:
 supabase link --project-ref <tu-project-ref>
 supabase db push
 ```
+
+El primer participante que pulse el botón del perfil congela el roster actual y
+genera todas las asignaciones en una sola transacción. Se requieren al menos dos
+perfiles; las cuentas creadas después de ese momento quedan fuera de esa ronda.
+
+#### Par que no puede regalarse entre sí
+
+El sorteo admite **una** pareja de perfiles a los que no puede tocarles regalarse
+entre sí, en ninguna dirección (ni A a B, ni B a A). Se guarda en
+`public.restricciones_amigo_secreto` (sin acceso desde la API) y **el sorteo no
+se ejecuta mientras esa tabla esté vacía**, para no sortear por accidente sin la
+regla. Con ambos perfiles en la ronda se necesitan al menos 4 participantes; si no,
+el sorteo se rechaza sin guardar nada. Si uno de los dos no está en la ronda, el
+sorteo es normal.
+
+Cárgalo una sola vez en el SQL Editor de Supabase, resolviendo los UUID por correo
+(no escribas correos reales en el repositorio):
+
+```sql
+INSERT INTO public.restricciones_amigo_secreto (perfil_a, perfil_b)
+SELECT
+  (SELECT id FROM auth.users WHERE email = '<correo-a>'),
+  (SELECT id FROM auth.users WHERE email = '<correo-b>');
+-- Falla con NOT NULL si algún correo no existe.
+```
+
+**Orden de despliegue en producción:** `supabase db push` → cargar el par con el
+SQL anterior → fusionar el PR (Vercel redespliega). No pulses «Descubre a quién le
+debes regalar» durante las verificaciones: ese clic congela la ronda para todos.
+Para abrir una ronda futura desde el SQL Editor de Supabase, desactiva la ronda
+actual e inserta una nueva:
+
+```sql
+UPDATE public.intercambios_amigo_secreto SET actual = false WHERE actual;
+INSERT INTO public.intercambios_amigo_secreto DEFAULT VALUES;
+```
+
+Si un participante elimina su cuenta después del sorteo, su identidad y regalos
+se anonimizan dentro de las asignaciones históricas para conservar la integridad
+uno-a-uno sin retener sus datos personales.
 
 ## Estructura del proyecto
 

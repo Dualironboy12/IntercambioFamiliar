@@ -8,10 +8,11 @@ import { useCountdown } from "@/lib/event-date";
 import { MyWishlistEditor } from "./my-wishlist-editor";
 import { PotluckSection } from "./potluck-section";
 import { SecretSantaCard } from "./secret-santa-card";
+import { ChangePasswordForm } from "@/app/components/change-password-form";
 
 export function ProfilePage() {
   const router = useRouter();
-  const { currentUser, deleteAccount } = useAuth();
+  const { currentUser, deleteAccount, userId } = useAuth();
   const { days, hours, minutes, seconds } = useCountdown();
   const userName = currentUser?.name ?? "User";
 
@@ -79,6 +80,7 @@ export function ProfilePage() {
             <p className="text-sm font-semibold text-muted-foreground mb-2">
               Zona de peligro
             </p>
+            <ChangePasswordForm key={userId} />
             <p className="text-sm text-muted-foreground mb-6">
               Eliminar tu cuenta borra de forma permanente tu perfil, lista de
               regalos y platillos. Esta acción no se puede deshacer.

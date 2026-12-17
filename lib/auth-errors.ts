@@ -9,6 +9,9 @@
 export const ACCOUNT_NOT_FOUND_MESSAGE =
   "Correo electrónico o contraseña incorrectos. Revisa tus datos o regístrate.";
 
+export const INCORRECT_CURRENT_PASSWORD_MESSAGE = "La contraseña actual es incorrecta.";
+export const SAME_PASSWORD_MESSAGE = "La nueva contraseña debe ser diferente a la actual.";
+
 const AUTH_ERROR_MAP: Record<string, string> = {
   "Invalid login credentials": ACCOUNT_NOT_FOUND_MESSAGE,
   "Email not confirmed":
@@ -17,6 +20,8 @@ const AUTH_ERROR_MAP: Record<string, string> = {
     "Este correo ya está registrado. Intenta iniciar sesión.",
   "Password should be at least 6 characters":
     "La contraseña debe tener al menos 6 caracteres.",
+  "Current password is incorrect": INCORRECT_CURRENT_PASSWORD_MESSAGE,
+  "New password should be different": SAME_PASSWORD_MESSAGE,
   "Too many requests. Please try again later.":
     "Demasiados intentos. Intenta de nuevo más tarde.",
   "Email rate limit exceeded":

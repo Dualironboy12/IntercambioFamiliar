@@ -7,6 +7,7 @@ Aplicación web para coordinar un intercambio familiar de regalos y cena de Navi
 ## Qué incluye
 
 - **Registro e inicio de sesión** con correo y contraseña
+- **Cambiar contraseña** — desde Perfil → Zona de peligro, con la contraseña actual y sin correo de recuperación
 - **Lista de deseos** — cada persona comparte ideas de regalos para que la familia sepa qué elegir
 - **Menú de la cena** — todos colaboran apuntando el platillo que traerán
 - **Cuenta regresiva** al día del intercambio

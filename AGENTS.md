@@ -217,6 +217,7 @@ type AuthContextValue = {
   deleteAccount: () => Promise<{ error: string | null }>;
   requestPasswordReset: (email) => Promise<{ error: string | null }>;
   updatePassword: (password) => Promise<{ error: string | null }>;
+  changePassword: (currentPassword, newPassword) => Promise<{ error: string | null }>;
   currentUser: { name: string } | null;
 };
 ```
@@ -228,6 +229,7 @@ type AuthContextValue = {
 - `deleteAccount` calls the `delete_own_account` RPC then signs out.
 - `requestPasswordReset` calls `resetPasswordForEmail` with `redirectTo: ${origin}/reset-password`.
 - `updatePassword` calls `updateUser({ password })` after the user lands on `/reset-password` from the recovery email link.
+- `changePassword` verifies the signed-in user's current password before setting a new one from the profile, without sending a recovery email.
 
 ### Error mapping
 
@@ -288,6 +290,7 @@ Use absolute path aliases: `@/lib/...`, `@/app/...`. Do not use relative paths l
 | Auth loading state (`isAuthLoading`) | Header shows "Cargando sesión…"; route pages guard on loading |
 | Auth pages (login, signup) | Built; wired to Supabase; Spanish error mapping; signup shows confirm-email screen when email confirmation is required |
 | Password recovery | `/forgot-password` + `/reset-password`; login links to forgot flow; recovery session via Supabase email link |
+| Password change | Signed-in users can change their password in the profile, above the account deletion button |
 | AuthProvider | Session listener; `login`/`signup`/`logout`/`deleteAccount`/`requestPasswordReset`/`updatePassword`/`isAuthLoading` |
 | Profile wishlist/potluck CRUD | Connected via `regalo` and `platillos` tables |
 | Account deletion | Profile button + `delete_own_account` RPC |

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import { INCORRECT_CURRENT_PASSWORD_MESSAGE } from "@/lib/auth-errors";
 import { Session } from "@supabase/supabase-js";
 
 export type AuthUser = {
@@ -51,6 +52,7 @@ type AuthContextValue = {
   deleteAccount: () => Promise<AuthDeleteAccountResult>;
   requestPasswordReset: (email: string) => Promise<AuthPasswordResetResult>;
   updatePassword: (password: string) => Promise<AuthUpdatePasswordResult>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<AuthUpdatePasswordResult>;
   currentUser: AuthUser | null;
 };
 
@@ -65,6 +67,7 @@ const defaultAuthContext: AuthContextValue = {
   deleteAccount: async () => ({ error: null }),
   requestPasswordReset: async () => ({ error: null }),
   updatePassword: async () => ({ error: null }),
+  changePassword: async () => ({ error: "No se pudo verificar tu sesión." }),
   currentUser: null,
 };
 
@@ -183,6 +186,45 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     []
   );
 
+  const userId = session?.user.id;
+  const userEmail = session?.user.email;
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<AuthUpdatePasswordResult> => {
+      const sessionError = "Tu sesión cambió o caducó. Vuelve a iniciar sesión e inténtalo de nuevo.";
+      const active = await supabase.auth.getSession();
+      if (!userEmail || !userId || active.error || active.data.session?.user.id !== userId) {
+        return { error: sessionError };
+      }
+
+      // Check the current credential even on projects where Auth does not require it.
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: userEmail,
+        password: currentPassword,
+      });
+      if (error) {
+        return {
+          error: error.code === "invalid_credentials" ? INCORRECT_CURRENT_PASSWORD_MESSAGE : error.message,
+        };
+      }
+      if (!data.session || data.session.user.id !== userId) {
+        return { error: sessionError };
+      }
+
+      const verified = await supabase.auth.getSession();
+      if (verified.error || verified.data.session?.user.id !== userId) {
+        return { error: sessionError };
+      }
+
+      const update = await supabase.auth.updateUser({
+        password: newPassword,
+        current_password: currentPassword,
+      });
+      return { error: update.error?.message ?? null };
+    },
+    [userId, userEmail]
+  );
+
   const value = useMemo<AuthContextValue>(() => {
     const currentUser = session
       ? {
@@ -204,6 +246,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       deleteAccount,
       requestPasswordReset,
       updatePassword,
+      changePassword,
       currentUser,
     };
   }, [
@@ -215,6 +258,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     deleteAccount,
     requestPasswordReset,
     updatePassword,
+    changePassword,
   ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
